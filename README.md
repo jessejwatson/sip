@@ -44,6 +44,26 @@ The goal ramps linearly from 0 at your start time to the full goal 30 minutes be
 
 After you unlock or wake the Mac, the first possible reminder comes about 10 minutes later. Missed reminders are never sent in a burst.
 
+## How the hydration score works
+
+The popover shows a score from 0 to 100 for your last 20 work days. It measures how consistently you hit your work-hours goal. It is not a health measure.
+
+- Each day earns credit for the share of its goal you reached, up to 100%. Going over the goal earns no bonus.
+- Recent days count more. A day's weight halves every 10 work days.
+- Leave and non-work days are skipped. Days before your first logged drink don't count.
+- Today counts once you meet the goal or the work day ends.
+- "Count days with nothing logged" in Settings is on by default, so a work day with nothing logged counts as 0. Turn it off to leave those days out.
+- Until 5 days have counted, the popover shows "Building your score".
+
+| Score | Label |
+| --- | --- |
+| 90+ | Consistent |
+| 75–89 | Mostly there |
+| 50–74 | Patchy |
+| under 50 | Falling short |
+
+An arrow shows the trend when your last 10 counted days average at least 5 points above or below the 10 before them.
+
 ## Release
 
 ```bash
