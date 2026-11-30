@@ -93,11 +93,18 @@ struct UserSettings: Codable, Sendable, Equatable {
     var hasOnboarded = false
     /// nil follows the region. Optional so settings saved before this existed still decode.
     var volumeUnit: VolumeUnit?
+    /// Whether work days with nothing logged count as 0 in the hydration score, or are skipped.
+    /// Optional so settings saved before this existed still decode; use `countsUnloggedDays`.
+    var countUnloggedDays: Bool?
 
     var workMinutes: Int { max(0, endTime.minutesSinceMidnight - startTime.minutesSinceMidnight) }
     var hasValidHours: Bool { endTime > startTime }
     var recommendedGoalML: Int { Pacing.recommendedGoal(workMinutes: workMinutes) }
     var unit: VolumeUnit { volumeUnit ?? .automatic() }
+    var countsUnloggedDays: Bool {
+        get { countUnloggedDays ?? true }
+        set { countUnloggedDays = newValue }
+    }
 
     /// Puts a vessel where the target vessel is, shifting the others along.
     mutating func moveVessel(_ id: Vessel.ID, to targetID: Vessel.ID) {

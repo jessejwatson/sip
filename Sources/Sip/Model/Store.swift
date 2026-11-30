@@ -138,6 +138,35 @@ final class Store {
         return Double(expected) / Double(todayGoal)
     }
 
+    // MARK: Hydration score
+
+    /// The hydration score as of `now`, or nil while fewer than `HydrationScore.minimumDays` days have counted.
+    /// Counts work days not on leave, newest first, within the lookback. Today counts only once its goal
+    /// is met or the work day has ended, so the score doesn't dip every morning.
+    func hydrationScore(at now: Date) -> HydrationScore? {
+        let start = calendar.startOfDay(for: now)
+        var totals: [Date: Int] = [:]
+        for entry in history.entries {
+            totals[calendar.startOfDay(for: entry.timestamp), default: 0] += entry.amountML
+        }
+
+        var credits: [Double] = []
+        for offset in 0..<HydrationScore.lookbackDays {
+            guard credits.count < HydrationScore.windowDays else { break }
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: start),
+                  isWorkDay(day), !isExcluded(day) else { continue }
+            let total = totals[day] ?? 0
+            let goal = goal(on: day)
+            if offset == 0 {
+                let goalMet = goal > 0 && total >= goal
+                guard goalMet || now >= settings.endTime.date(on: day, calendar: calendar) else { continue }
+            }
+            if total == 0 && !settings.countsUnloggedDays { continue }
+            credits.append(HydrationScore.credit(totalML: total, goalML: goal))
+        }
+        return HydrationScore(credits: credits)
+    }
+
     // MARK: Mutations
 
     func log(_ amountML: Int) {
