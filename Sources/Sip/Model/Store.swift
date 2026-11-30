@@ -160,7 +160,8 @@ final class Store {
                   day >= firstDay else { break }
             guard isWorkDay(day), !isExcluded(day) else { continue }
             let total = totals[day] ?? 0
-            let goal = goal(on: day)
+            // Same rule as `goal(on:)`, but keyed to `now` rather than the stored `today`, which may be stale.
+            let goal = offset == 0 ? settings.goalML : history.dailyGoals[key(for: day)] ?? settings.goalML
             if offset == 0 {
                 let goalMet = goal > 0 && total >= goal
                 guard goalMet || now >= settings.endTime.date(on: day, calendar: calendar) else { continue }
