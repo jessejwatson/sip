@@ -46,8 +46,12 @@ enum Snapshot {
             settings.vessels = [Vessel(name: "Bottle", amountML: 750), Vessel(name: "Cup", amountML: 250)]
             store.settings = settings
 
+            // Three weeks before that, mostly partial, so the hydration score has history.
+            // The empty scenario is a new user with no history, so it shows "Building your score".
+            let earlier = self == .empty ? [] : (8...28).map { (-$0, $0 % 3 == 0 ? 1500 : 1100) }
             // Previous week: a mix of met, partial and empty days.
-            for (offset, amount) in [(-7, 1500), (-6, 750), (-5, 1500), (-4, 0), (-3, 1750)] where amount > 0 {
+            let lastWeek = self == .empty ? [] : [(-7, 1500), (-6, 750), (-5, 1500), (-4, 0), (-3, 1750)]
+            for (offset, amount) in earlier + lastWeek where amount > 0 {
                 clock = calendar.date(byAdding: .day, value: offset, to: clock)!
                 store.log(amount)
                 clock = calendar.date(byAdding: .day, value: -offset, to: clock)!

@@ -65,6 +65,14 @@ struct SettingsView: View {
             }
 
             Section {
+                Toggle("Count days with nothing logged", isOn: $store.settings.countsUnloggedDays)
+            } header: {
+                Text("Hydration score")
+            } footer: {
+                FooterText("When on, a work day with nothing logged counts as a miss. Turn it off if you sometimes forget to log, and those days are left out of your score.")
+            }
+
+            Section {
                 ForEach($store.settings.vessels) { $vessel in
                     VesselRow(vessel: $vessel, unit: unit, canRemove: store.settings.vessels.count > 1,
                               canReorder: store.settings.vessels.count > 1) {

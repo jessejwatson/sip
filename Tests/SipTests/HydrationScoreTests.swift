@@ -209,11 +209,44 @@ struct HydrationScoreTests {
         #expect(store.hydrationScore(at: clock.now)?.trend == .up)
     }
 
+    @Test func daysBeforeTheFirstDrinkDontCount() {
+        // A new user with four days logged is still building, not scored against months of empty days.
+        let (store, clock) = makeScoreStore()
+        #expect(store.hydrationScore(at: clock.now) == nil)
+        seed(store, clock, 1000, on: 1...4)
+        #expect(store.hydrationScore(at: clock.now) == nil)
+        seed(store, clock, 1000, on: [5])
+        let score = store.hydrationScore(at: clock.now)
+        #expect(score?.days == 5)
+        #expect(score?.score == 100)
+    }
+
     @Test func pastDaysUseTheirSavedGoal() {
         let (store, clock) = makeScoreStore()
         seed(store, clock, 1000, on: 1...20) // goal was 1000 then
         store.settings.goalML = 2000
         #expect(store.hydrationScore(at: clock.now)?.score == 100)
+    }
+}
+
+@Suite("Hydration score row")
+struct HydrationScoreRowTests {
+    private func score(_ credits: [Double]) -> HydrationScore { HydrationScore(credits: credits)! }
+
+    @Test func arrowOnlyForUpOrDown() {
+        #expect(HydrationScoreRow.trendSymbol(.up) == "arrow.up.right")
+        #expect(HydrationScoreRow.trendSymbol(.down) == "arrow.down.right")
+        #expect(HydrationScoreRow.trendSymbol(.flat) == nil)
+        #expect(HydrationScoreRow.trendSymbol(nil) == nil)
+    }
+
+    @Test func accessibilityLabel() {
+        let up = score(Array(repeating: 1, count: 10) + Array(repeating: 0.5, count: 10))
+        #expect(HydrationScoreRow.accessibilityLabel(up) == "Hydration score \(up.score) out of 100, \(up.band.title), trending up")
+        let flat = score(Array(repeating: 1, count: 20))
+        #expect(HydrationScoreRow.accessibilityLabel(flat) == "Hydration score 100 out of 100, Consistent")
+        #expect(HydrationScoreRow.accessibilityLabel(nil) == "Hydration score: building your score")
+        #expect(HydrationScoreRow.help(nil).contains("after 5 work days"))
     }
 }
 

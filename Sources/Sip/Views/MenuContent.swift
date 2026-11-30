@@ -18,6 +18,7 @@ struct MenuContent: View {
             }
             TodayHeader()
             QuickAddGrid()
+            HydrationScoreRow()
             WeekCard()
             footer
         }

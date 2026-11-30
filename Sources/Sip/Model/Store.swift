@@ -142,9 +142,12 @@ final class Store {
 
     /// The hydration score as of `now`, or nil while fewer than `HydrationScore.minimumDays` days have counted.
     /// Counts work days not on leave, newest first, within the lookback. Today counts only once its goal
-    /// is met or the work day has ended, so the score doesn't dip every morning.
+    /// is met or the work day has ended, so the score doesn't dip every morning. Days before the first
+    /// drink ever logged don't count, so a new user sees "Building your score" rather than 0.
     func hydrationScore(at now: Date) -> HydrationScore? {
         let start = calendar.startOfDay(for: now)
+        guard let first = history.entries.map(\.timestamp).min() else { return nil }
+        let firstDay = calendar.startOfDay(for: first)
         var totals: [Date: Int] = [:]
         for entry in history.entries {
             totals[calendar.startOfDay(for: entry.timestamp), default: 0] += entry.amountML
@@ -154,7 +157,8 @@ final class Store {
         for offset in 0..<HydrationScore.lookbackDays {
             guard credits.count < HydrationScore.windowDays else { break }
             guard let day = calendar.date(byAdding: .day, value: -offset, to: start),
-                  isWorkDay(day), !isExcluded(day) else { continue }
+                  day >= firstDay else { break }
+            guard isWorkDay(day), !isExcluded(day) else { continue }
             let total = totals[day] ?? 0
             let goal = goal(on: day)
             if offset == 0 {
